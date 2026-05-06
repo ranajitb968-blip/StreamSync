@@ -43,5 +43,7 @@ next-env.d.ts
 
 node_modules
 .next
-.env
+
 public/videos
+.env
+server/.env
