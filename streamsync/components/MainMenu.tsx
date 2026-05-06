@@ -186,7 +186,7 @@ const MainMenu = () => {
 
               <DatePicker
                 selected={values.dateTime}
-                onChange={(date) =>
+             onChange={(date: Date | null) =>
                   setValues({ ...values, dateTime: date! })
                 }
                 showTimeSelect
