@@ -1,0 +1,246 @@
+
+
+"use client";
+
+import { Check, FileVideo, Upload, X } from "lucide-react";
+import React, { useState, ChangeEvent, useRef } from "react";
+import { toast } from "sonner";
+import { Input } from "../ui/input";
+import { Button } from "../ui/button";
+
+const VideoUploader = ({ channelId, channelName }: any) => {
+
+const [isUploading, setIsUploading] = useState(false);
+const [uploadProgress, setUploadProgress] = useState(0);
+const [videoFile, setVideoFile] = useState<File | null>(null);
+const [videoTitle, setVideoTitle] = useState("");
+const [uploadComplete, setUploadComplete] = useState(false);
+
+const fileInputRef = useRef<HTMLInputElement>(null);
+
+const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+  const files = e.target.files;
+
+  if (files && files.length > 0) {
+    const file = files[0];
+
+    if (!file.type.startsWith("video/")) {
+      toast.error("Please select a valid video file.");
+      return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+      toast.error("Video file size exceeds the 100MB limit.");
+      return;
+    }
+
+    setVideoFile(file);
+
+    if (!videoTitle) {
+      setVideoTitle(file.name);
+    }
+  }
+};
+
+const resetForm = () => {
+  setVideoFile(null);
+  setVideoTitle("");
+  setIsUploading(false);
+  setUploadProgress(0);
+  setUploadComplete(false);
+
+  if (fileInputRef.current) {
+    fileInputRef.current.value = "";
+  }
+};
+
+const cancelUpload = () => {
+
+  if (isUploading) {
+    toast.error(" your video Upload has been cancelled");
+  }
+
+  resetForm();
+};
+
+
+const startUpload = () => {
+
+  if (!videoFile) {
+    toast.error("Please select a video first");
+    return;
+  }
+
+  setIsUploading(true);
+  setUploadProgress(0);
+
+  let progress = 0;
+
+  const interval = setInterval(() => {
+
+    progress += 10;
+    setUploadProgress(progress);
+
+    if (progress >= 100) {
+
+      clearInterval(interval);
+      setIsUploading(false);
+      setUploadComplete(true);
+
+      toast.success("Video uploaded successfully");
+
+    }
+
+  }, 500);
+};
+
+return (
+<div className="bg-gray-50 rounded-lg p-6">
+
+<h2 className="text-xl font-semibold mb-4">
+Upload a Video
+</h2>
+
+<div className="space-y-4">
+
+{!videoFile ? (
+
+<div
+className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:bg-gray-100 transition-colors"
+onClick={() => fileInputRef.current?.click()}
+>
+
+<Upload className="w-12 h-12 mx-auto text-gray-400 mb-2" />
+
+<p className="text-lg font-medium">
+Drag and Drop video files to upload
+</p>
+
+<p className="text-sm text-gray-500 mt-1">
+Or click to select files
+</p>
+
+<p className="text-xs text-gray-400 mt-4">
+MP4, WebM, MOV or AVI *up to 100MB
+</p>
+
+<input
+type="file"
+ref={fileInputRef}
+className="hidden"
+accept="video/*"
+onChange={handleFileChange}
+/>
+
+</div>
+
+) : (
+
+<div className="space-y-4">
+
+<div className="flex items-center gap-3 p-3 bg-white rounded-lg border">
+
+<div className="bg-blue-100 p-2 rounded-md">
+<FileVideo className="w-6 h-6 text-blue-600" />
+</div>
+
+<div className="flex-1 min-w-0">
+<p className="font-medium truncate">{videoFile.name}</p>
+<p className="text-sm text-gray-500">
+{(videoFile.size / (1024 * 1024)).toFixed(2)} MB
+</p>
+</div>
+
+{!isUploading && (
+<Button
+variant="ghost"
+size="icon"
+onClick={cancelUpload}
+>
+<X className="w-5 h-5" />
+</Button>
+)}
+
+{uploadComplete && (
+<div className="bg-green-100 p-1 rounded-full">
+<Check className="w-5 h-5 text-green-600" />
+</div>
+)}
+
+</div>
+
+</div>
+
+)}
+
+</div>
+
+<div className="space-y-3 mt-4">
+
+<label htmlFor="title">
+Title (Required)
+</label>
+
+<Input
+id="title"
+value={videoTitle}
+onChange={(e) => setVideoTitle(e.target.value)}
+/>
+
+</div>
+
+{isUploading && (
+
+<div className="mt-4">
+
+<div className="flex justify-between text-sm mb-1">
+<span>Uploading...</span>
+<span>{uploadProgress}%</span>
+</div>
+
+<progress
+value={uploadProgress}
+max="100"
+className="w-full h-2"
+/>
+
+</div>
+
+)}
+
+<div className="flex justify-end gap-3 mt-4">
+
+{!uploadComplete && (
+
+<>
+
+<Button
+ variant="outline"
+  onClick={cancelUpload}
+  disabled={!videoFile}
+>
+Cancel
+</Button>
+
+<Button
+onClick={startUpload}
+disabled={
+isUploading ||
+!videoTitle.trim() ||
+uploadComplete
+}
+>
+{isUploading ? "Uploading..." : "Start Upload"}
+</Button>
+
+</>
+
+)}
+
+</div>
+
+</div>
+);
+};
+
+export default VideoUploader;
