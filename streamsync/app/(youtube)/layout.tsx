@@ -1,45 +1,4 @@
 
-// "use client";
-
-// import CategoryTabs from "@/components/youtube/CategoryTabs";
-// import Header from "@/components/youtube/Header";
-// import Sidebar from "@/components/youtube/Sidebar";
-// // import "@/styles/globals.css";
-// import type {AppProps} from "next/app";
-// import { useState } from "react";
-// // import { UserProvider } from "@/lib/AuthContext";
-
-
-
-// export default function YoutubeLayout({
-
-//   children,
-// }: {
-//   children: React.ReactNode;
-// }) {
-//   return (
-//     // <UserProvider>
-      
-//       <div className="min-h-screen bg-white text-black">
-//         <Header />
-
-//         <div className="flex">
-//           <Sidebar />
-
-//           <main className="flex-1 p-4">
-//             <CategoryTabs />
-//             {children}
-//           </main>
-//         </div>
-//       </div>
-//     // </UserProvider>
-//   );
-// }
-
-
-
-
-
 "use client";
 
 import { useState } from "react";
@@ -53,7 +12,7 @@ export default function YoutubeLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [isOpen, setIsOpen] = useState(true); // 🔥 sidebar state
+  const [isOpen, setIsOpen] = useState(true); //  sidebar state
 
   return (
     <UserProvider>

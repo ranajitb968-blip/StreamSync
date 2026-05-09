@@ -11,22 +11,32 @@ const UserContext = createContext();
 
 export const UserProvider = ({ children }) => {
 
-  const [user, setUser] = useState(() => {
-    return localStorage.getItem("user")
-      ? JSON.parse(localStorage.getItem("user"))
-      : null;
-  });
+  // 1. Initialize as null
+const [user, setUser] = useState(null);
 
-  const login = (userdata) => {
-    setUser(userdata);
-    localStorage.setItem("user", JSON.stringify(userdata));
-  };
+// 2. Load from localStorage ONLY after the component mounts
+useEffect(() => {
+  const savedUser = localStorage.getItem("user");
+  if (savedUser) {
+    try {
+      setUser(JSON.parse(savedUser));
+    } catch (error) {
+      console.error("Failed to parse user from localStorage", error);
+    }
+  }
+}, []);
 
-  const logout = async () => {
-    setUser(null);
-    localStorage.removeItem("user");
-    await signOut(auth);
-  };
+// Keep your existing login/logout functions as they are
+const login = (userdata) => {
+  setUser(userdata);
+  localStorage.setItem("user", JSON.stringify(userdata));
+};
+
+const logout = async () => {
+  setUser(null);
+  localStorage.removeItem("user");
+  await signOut(auth);
+};
 
   const handlegooglesignin = async () => {
     try {
